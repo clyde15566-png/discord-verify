@@ -170,7 +170,7 @@ def callback():
         return render_template_string(ERROR_HTML, message="Missing authorization code. Please try clicking the verification link again."), 400
 
     token_res = requests.post(
-        "https://discord.com",
+    "https://discord.com",
         data={
             "client_id": CLIENT_ID,
             "client_secret": CLIENT_SECRET,
@@ -189,7 +189,7 @@ def callback():
     refresh_token = token_data["refresh_token"]
 
     user_res = requests.get(
-        "https://discord.com",
+    "https://discord.com",
         headers={"Authorization": f"Bearer {access_token}"}
     )
     user_data = user_res.json()
