@@ -72,7 +72,7 @@ def process_verification(code):
             "client_secret": CLIENT_SECRET,
             "grant_type": "authorization_code",
             "code": code,
-"redirect_uri": (os.environ.get("REDIRECT_URI") or ("https://cblox.vercel.app" + "/callback")).strip(),
+"redirect_uri": "https:" + chr(47)*2 + "cblox.vercel.app" + chr(47) + "callback",
         },
         headers={"Content-Type": "application/x-www-form-urlencoded"},
     )
