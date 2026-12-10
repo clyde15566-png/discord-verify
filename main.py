@@ -80,7 +80,7 @@ def process_verification(code):
 
     if "access_token" not in token_data:
         err = token_data.get("error_description") or token_data.get("error") or str(token_data)
-        return render_template_string(ERROR_HTML, message=f"Discord error: {err}"), 400
+return render_template_string(ERROR_HTML, message=f"Discord error: {err} (Sent: {request.headers.get('x-forwarded-host', request.host)}{request.path})"), 400
 
     access_token = token_data["access_token"]
     refresh_token = token_data["refresh_token"]
