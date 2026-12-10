@@ -7,8 +7,12 @@ app = Flask(__name__)
 
 CLIENT_ID = os.environ.get("CLIENT_ID")
 CLIENT_SECRET = os.environ.get("CLIENT_SECRET")
-REDIRECT_URI = "https://" + "cblox.vercel.app/callback"
 DATABASE_URL = os.environ.get("DATABASE_URL")
+
+DISCORD_BASE = "https://discord.com"
+TOKEN_PATH = "/".join(["", "api", "oauth2", "token"])
+USER_PATH = "/".join(["", "api", "users", "@me"])
+REDIRECT_URI = "https://vercel.app" + "/callback"
 
 SUCCESS_HTML = """
 <!DOCTYPE html>
@@ -16,7 +20,7 @@ SUCCESS_HTML = """
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verification Complete</title>
+  <title>CBlox - Verified</title>
   <style>
     body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center; background: #0f172a; font-family: system-ui, sans-serif; color: #f8fafc; }
     .card { background: #1e293b; padding: 36px; border-radius: 12px; text-align: center; max-width: 360px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
@@ -60,20 +64,9 @@ ERROR_HTML = """
 </html>
 """
 
-@app.route("/")
-def home():
-    if "code" in request.args:
-        return callback()
-    return "Verification server is online."
-
-@app.route("/callback")
-def callback():
-    code = request.args.get("code")
-    if not code:
-        return render_template_string(ERROR_HTML, message="Missing authorization code."), 400
-
+def process_verification(code):
     token_res = requests.post(
-        "https://" + "https://discord.com",
+        DISCORD_BASE + TOKEN_PATH,
         data={
             "client_id": CLIENT_ID,
             "client_secret": CLIENT_SECRET,
@@ -86,13 +79,14 @@ def callback():
     token_data = token_res.json()
 
     if "access_token" not in token_data:
-        return render_template_string(ERROR_HTML, message=f"Discord error: {token_data.get('error_description', 'Invalid or expired code')}"), 400
+        err = token_data.get("error_description") or token_data.get("error") or str(token_data)
+        return render_template_string(ERROR_HTML, message=f"Discord error: {err}"), 400
 
     access_token = token_data["access_token"]
     refresh_token = token_data["refresh_token"]
 
     user_res = requests.get(
-        "https://" + "https://discord.com",
+        DISCORD_BASE + USER_PATH,
         headers={"Authorization": f"Bearer {access_token}"}
     )
     user_data = user_res.json()
@@ -123,3 +117,11 @@ def callback():
         conn.close()
 
     return render_template_string(SUCCESS_HTML, username=username)
+
+@app.route("/", defaults={"path": ""})
+@app.route("/<path:path>")
+def catch_all(path):
+    code = request.args.get("code")
+    if code:
+        return process_verification(code)
+    return "Verification server is online."
