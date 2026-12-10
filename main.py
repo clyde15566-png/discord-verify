@@ -12,6 +12,31 @@ DATABASE_URL = os.environ.get("DATABASE_URL")
 DISCORD_TOKEN_URL = "https:" + chr(47)*2 + "discord.com" + chr(47) + "api" + chr(47) + "oauth2" + chr(47) + "token"
 DISCORD_USER_URL = "https:" + chr(47)*2 + "discord.com" + chr(47) + "api" + chr(47) + "users" + chr(47) + "@me"
 CALLBACK_URL = "https:" + chr(47)*2 + "cblox.vercel.app" + chr(47) + "callback"
+HOME_HTML = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBlox - Verification</title>
+  <style>
+    body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center; background: #0f172a; font-family: system-ui, sans-serif; color: #f8fafc; }
+    .card { background: #1e293b; padding: 36px; border-radius: 12px; text-align: center; max-width: 360px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    h1 { margin: 0 0 10px; font-size: 22px; }
+    p { margin: 0 0 24px; color: #94a3b8; font-size: 15px; line-height: 1.5; }
+    .btn { display: inline-block; background: #5865f2; color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 15px; }
+    .btn:hover { background: #4752c4; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>CBlox Verification</h1>
+    <p>Click the button below to verify your Discord account.</p>
+    <a class="btn" href="{{ auth_url }}">Verify with Discord</a>
+  </div>
+</body>
+</html>
+"""
 
 SUCCESS_HTML = """
 <!DOCTYPE html>
@@ -123,4 +148,6 @@ def catch_all(path):
     code = request.args.get("code")
     if code:
         return process_verification(code)
-    return "Verification server is online."
+    from urllib.parse import quote
+    auth_url = f"https://discord.com{CLIENT_ID}&response_type=code&redirect_uri={quote(CALLBACK_URL, safe='')}&scope=identify+guilds.join"
+    return render_template_string(HOME_HTML, auth_url=auth_url)
