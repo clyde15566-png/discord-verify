@@ -72,7 +72,7 @@ def process_verification(code):
             "client_secret": CLIENT_SECRET,
             "grant_type": "authorization_code",
             "code": code,
-"redirect_uri": request.base_url.replace("http://", "https://"),
+"redirect_uri": f"https://{request.headers.get('x-forwarded-host', request.host)}{request.path}".rstrip("/"),
         },
         headers={"Content-Type": "application/x-www-form-urlencoded"},
     )
