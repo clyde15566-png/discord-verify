@@ -7,7 +7,7 @@ app = Flask(__name__)
 
 CLIENT_ID = os.environ.get("CLIENT_ID")
 CLIENT_SECRET = os.environ.get("CLIENT_SECRET")
-REDIRECT_URI = os.environ.get("REDIRECT_URI", "https://vercel.app")
+REDIRECT_URI = "https://" + "cblox.vercel.app/callback"
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 SUCCESS_HTML = """
@@ -62,6 +62,8 @@ ERROR_HTML = """
 
 @app.route("/")
 def home():
+    if "code" in request.args:
+        return callback()
     return "Verification server is online."
 
 @app.route("/callback")
@@ -70,17 +72,17 @@ def callback():
     if not code:
         return render_template_string(ERROR_HTML, message="Missing authorization code."), 400
 
-token_res = requests.post(
-    "https://discord.com" + "/api/oauth2/token",
-    data={
-        "client_id": CLIENT_ID,
-        "client_secret": CLIENT_SECRET,
-        "grant_type": "authorization_code",
-        "code": code,
-        "redirect_uri": REDIRECT_URI,
-    },
-    headers={"Content-Type": "application/x-www-form-urlencoded"},
-)
+    token_res = requests.post(
+        "https://" + "https://discord.com",
+        data={
+            "client_id": CLIENT_ID,
+            "client_secret": CLIENT_SECRET,
+            "grant_type": "authorization_code",
+            "code": code,
+            "redirect_uri": REDIRECT_URI,
+        },
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
     token_data = token_res.json()
 
     if "access_token" not in token_data:
@@ -90,9 +92,9 @@ token_res = requests.post(
     refresh_token = token_data["refresh_token"]
 
     user_res = requests.get(
-    "https://discord.com" + "/api/users/@me",
-    headers={"Authorization": f"Bearer {access_token}"}
-)
+        "https://" + "https://discord.com",
+        headers={"Authorization": f"Bearer {access_token}"}
+    )
     user_data = user_res.json()
     user_id = user_data.get("id")
     username = user_data.get("username", "User")
