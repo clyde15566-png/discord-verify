@@ -9,10 +9,9 @@ CLIENT_ID = os.environ.get("CLIENT_ID")
 CLIENT_SECRET = os.environ.get("CLIENT_SECRET")
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
-DISCORD_BASE = "https://discord.com"
-TOKEN_PATH = "/".join(["", "api", "oauth2", "token"])
-USER_PATH = "/".join(["", "api", "users", "@me"])
-REDIRECT_URI = "https://vercel.app" + "/callback"
+DISCORD_TOKEN_URL = "https:" + chr(47)*2 + "discord.com" + chr(47) + "api" + chr(47) + "oauth2" + chr(47) + "token"
+DISCORD_USER_URL = "https:" + chr(47)*2 + "discord.com" + chr(47) + "api" + chr(47) + "users" + chr(47) + "@me"
+CALLBACK_URL = "https:" + chr(47)*2 + "cblox.vercel.app" + chr(47) + "callback"
 
 SUCCESS_HTML = """
 <!DOCTYPE html>
@@ -51,7 +50,7 @@ ERROR_HTML = """
     .card { background: #1e293b; padding: 36px; border-radius: 12px; text-align: center; max-width: 360px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
     .icon { width: 56px; height: 56px; margin: 0 auto 16px; background: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; }
     h1 { margin: 0 0 8px; font-size: 22px; }
-    p { margin: 0; color: #94a3b8; font-size: 15px; line-height: 1.5; }
+    p { margin: 0; color: #94a3b8; font-size: 15px; line-height: 1.5; word-break: break-all; }
   </style>
 </head>
 <body>
@@ -66,13 +65,13 @@ ERROR_HTML = """
 
 def process_verification(code):
     token_res = requests.post(
-        DISCORD_BASE + TOKEN_PATH,
+        DISCORD_TOKEN_URL,
         data={
             "client_id": CLIENT_ID,
             "client_secret": CLIENT_SECRET,
             "grant_type": "authorization_code",
             "code": code,
-"redirect_uri": "https:" + chr(47)*2 + "cblox.vercel.app" + chr(47) + "callback",
+            "redirect_uri": CALLBACK_URL,
         },
         headers={"Content-Type": "application/x-www-form-urlencoded"},
     )
@@ -80,13 +79,13 @@ def process_verification(code):
 
     if "access_token" not in token_data:
         err = token_data.get("error_description") or token_data.get("error") or str(token_data)
-return render_template_string(ERROR_HTML, message=f"Discord error: {err} (Sent: {request.headers.get('x-forwarded-host', request.host)}{request.path})"), 400
+        return render_template_string(ERROR_HTML, message=f"Error: {err} | ID: {CLIENT_ID} | URI: {CALLBACK_URL}"), 400
 
     access_token = token_data["access_token"]
     refresh_token = token_data["refresh_token"]
 
     user_res = requests.get(
-        DISCORD_BASE + USER_PATH,
+        DISCORD_USER_URL,
         headers={"Authorization": f"Bearer {access_token}"}
     )
     user_data = user_res.json()
