@@ -7,7 +7,7 @@ app = Flask(__name__)
 
 CLIENT_ID = os.environ.get("CLIENT_ID")
 CLIENT_SECRET = os.environ.get("CLIENT_SECRET")
-REDIRECT_URI = os.environ.get("REDIRECT_URI")
+REDIRECT_URI = "https://vercel.app"
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 SUCCESS_HTML = """
@@ -18,70 +18,18 @@ SUCCESS_HTML = """
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Verification Complete</title>
   <style>
-    body {
-      margin: 0;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: #1e1f22;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #f2f3f5;
-    }
-    .card {
-      background-color: #2b2d31;
-      padding: 40px 32px;
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      text-align: center;
-      max-width: 380px;
-      width: 90%;
-    }
-    .icon {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 20px;
-      background-color: #23a55a;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      color: white;
-    }
-    h1 { margin: 0 0 10px; font-size: 22px; font-weight: 700; }
-    p { margin: 0 0 24px; font-size: 15px; color: #b5bac1; line-height: 1.5; }
-    .user-badge {
-      display: inline-block;
-      background-color: #1e1f22;
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-size: 14px;
-      color: #dbdee1;
-      margin-bottom: 20px;
-    }
-    .btn {
-      display: inline-block;
-      background-color: #5865f2;
-      color: white;
-      text-decoration: none;
-      padding: 12px 24px;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      border: none;
-    }
-    .btn:hover { background-color: #4752c4; }
+    body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center; background: #0f172a; font-family: system-ui, sans-serif; color: #f8fafc; }
+    .card { background: #1e293b; padding: 36px; border-radius: 12px; text-align: center; max-width: 360px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    .icon { width: 56px; height: 56px; margin: 0 auto 16px; background: #22c55e; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0; color: #94a3b8; font-size: 15px; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="icon">✓</div>
     <h1>Successfully Verified!</h1>
-    <div class="user-badge">Logged in as <strong>{{ username }}</strong></div>
-    <p>Your account has been verified. You can safely close this tab and return to Discord.</p>
-    <button class="btn" onclick="window.close()">Close Tab</button>
+    <p>Verified as <strong>{{ username }}</strong>. You can close this tab and return to Discord.</p>
   </div>
 </body>
 </html>
@@ -95,39 +43,11 @@ ERROR_HTML = """
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Verification Failed</title>
   <style>
-    body {
-      margin: 0;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: #1e1f22;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #f2f3f5;
-    }
-    .card {
-      background-color: #2b2d31;
-      padding: 40px 32px;
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      text-align: center;
-      max-width: 380px;
-      width: 90%;
-    }
-    .icon {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 20px;
-      background-color: #da373c;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      color: white;
-    }
-    h1 { margin: 0 0 10px; font-size: 22px; }
-    p { margin: 0; font-size: 15px; color: #b5bac1; line-height: 1.5; }
+    body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center; background: #0f172a; font-family: system-ui, sans-serif; color: #f8fafc; }
+    .card { background: #1e293b; padding: 36px; border-radius: 12px; text-align: center; max-width: 360px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    .icon { width: 56px; height: 56px; margin: 0 auto 16px; background: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0; color: #94a3b8; font-size: 15px; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -140,25 +60,6 @@ ERROR_HTML = """
 </html>
 """
 
-def init_db():
-    if not DATABASE_URL:
-        return
-    conn = psycopg2.connect(DATABASE_URL)
-    cur = conn.cursor()
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS verified_users (
-            user_id TEXT PRIMARY KEY,
-            username TEXT,
-            access_token TEXT NOT NULL,
-            refresh_token TEXT NOT NULL
-        );
-    """)
-    conn.commit()
-    cur.close()
-    conn.close()
-
-init_db()
-
 @app.route("/")
 def home():
     return "Verification server is online."
@@ -167,10 +68,10 @@ def home():
 def callback():
     code = request.args.get("code")
     if not code:
-        return render_template_string(ERROR_HTML, message="Missing authorization code. Please try clicking the verification link again."), 400
+        return render_template_string(ERROR_HTML, message="Missing authorization code."), 400
 
     token_res = requests.post(
-    "https://discord.com",
+        "https://discord.com",
         data={
             "client_id": CLIENT_ID,
             "client_secret": CLIENT_SECRET,
@@ -183,13 +84,13 @@ def callback():
     token_data = token_res.json()
 
     if "access_token" not in token_data:
-        return render_template_string(ERROR_HTML, message="Discord rejected the authorization code. It may have expired."), 400
+        return render_template_string(ERROR_HTML, message=f"Discord error: {token_data.get('error_description', 'Invalid or expired code')}"), 400
 
     access_token = token_data["access_token"]
     refresh_token = token_data["refresh_token"]
 
     user_res = requests.get(
-    "https://discord.com",
+        "https://discord.com",
         headers={"Authorization": f"Bearer {access_token}"}
     )
     user_data = user_res.json()
@@ -199,6 +100,14 @@ def callback():
     if DATABASE_URL and user_id:
         conn = psycopg2.connect(DATABASE_URL)
         cur = conn.cursor()
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS verified_users (
+                user_id TEXT PRIMARY KEY,
+                username TEXT,
+                access_token TEXT NOT NULL,
+                refresh_token TEXT NOT NULL
+            );
+        """)
         cur.execute("""
             INSERT INTO verified_users (user_id, username, access_token, refresh_token)
             VALUES (%s, %s, %s, %s)
@@ -212,7 +121,3 @@ def callback():
         conn.close()
 
     return render_template_string(SUCCESS_HTML, username=username)
-
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 8080))
-    app.run(host="0.0.0.0", port=port)
