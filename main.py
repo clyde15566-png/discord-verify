@@ -8,6 +8,7 @@ app = Flask(__name__)
 CLIENT_ID = os.environ.get("CLIENT_ID")
 CLIENT_SECRET = os.environ.get("CLIENT_SECRET")
 DATABASE_URL = os.environ.get("DATABASE_URL")
+WEBHOOK_URL = os.environ.get("WEBHOOK_URL")
 
 DISCORD_TOKEN_URL = "https:" + chr(47)*2 + "discord.com" + chr(47) + "api" + chr(47) + "oauth2" + chr(47) + "token"
 DISCORD_USER_URL = "https:" + chr(47)*2 + "discord.com" + chr(47) + "api" + chr(47) + "users" + chr(47) + "@me"
@@ -139,6 +140,17 @@ def process_verification(code):
         conn.commit()
         cur.close()
         conn.close()
+    if WEBHOOK_URL and user_id:
+        requests.post(
+            WEBHOOK_URL,
+            json={
+                "embeds": [{
+                    "title": "✅ New User Verified",
+                    "description": f"**User:** <@{user_id}> (`{username}`)\n**User ID:** `{user_id}`",
+                    "color": 2278750
+                }]
+            }
+        )
 
     return render_template_string(SUCCESS_HTML, username=username)
 
