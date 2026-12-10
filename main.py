@@ -149,5 +149,7 @@ def catch_all(path):
     if code:
         return process_verification(code)
     from urllib.parse import quote
-    auth_url = f"https://discord.com{CLIENT_ID}&response_type=code&redirect_uri={quote(CALLBACK_URL, safe='')}&scope=identify+guilds.join"
+    s = chr(47)
+    auth_url = f"https:{s}{s}discord.com{s}oauth2{s}authorize?client_id={CLIENT_ID}&response_type=code&redirect_uri={quote(CALLBACK_URL, safe='')}&scope=identify+guilds.join"
     return render_template_string(HOME_HTML, auth_url=auth_url)
+
